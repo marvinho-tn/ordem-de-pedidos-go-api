@@ -1,0 +1,168 @@
+basePath: /
+definitions:
+  shared.ValidationResult:
+    properties:
+      code:
+        type: integer
+      field:
+        type: string
+      message:
+        type: string
+    type: object
+  shared.ValidationResultList:
+    properties:
+      result: {}
+      validations:
+        items:
+          $ref: '#/definitions/shared.ValidationResult'
+        type: array
+    type: object
+  usecase.CreateUserInput:
+    properties:
+      email:
+        type: string
+      name:
+        type: string
+      password:
+        type: string
+    type: object
+  usecase.GetUserByEmailOutput:
+    properties:
+      email:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+    type: object
+  usecase.PlaceOrderInput:
+    properties:
+      totalAmount:
+        format: float64
+        type: number
+      userID:
+        type: string
+    type: object
+  usecase.PlaceOrderOutput:
+    properties:
+      id:
+        type: string
+    type: object
+host: localhost:8000
+info:
+  contact: {}
+  description: API para gerenciamento de pedidos e usuários
+  title: Orders API
+  version: "1.0"
+paths:
+  /health:
+    get:
+      description: Verifica se a API está online
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Healthcheck da API
+      tags:
+      - health
+  /orders:
+    post:
+      consumes:
+      - application/json
+      description: Cria um pedido associado a um usuário existente
+      parameters:
+      - description: Dados do pedido
+        in: body
+        name: input
+        required: true
+        schema:
+          $ref: '#/definitions/usecase.PlaceOrderInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/usecase.PlaceOrderOutput'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/shared.ValidationResultList'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/shared.ValidationResultList'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/shared.ValidationResultList'
+      summary: Cria um novo pedido
+      tags:
+      - orders
+  /users:
+    post:
+      consumes:
+      - application/json
+      description: Cria um usuário com nome, email e senha
+      parameters:
+      - description: Dados do usuário
+        in: body
+        name: input
+        required: true
+        schema:
+          $ref: '#/definitions/usecase.CreateUserInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/shared.ValidationResultList'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/shared.ValidationResultList'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/shared.ValidationResultList'
+      summary: Cria um novo usuário
+      tags:
+      - users
+  /users/{email}:
+    get:
+      description: Retorna os dados de um usuário a partir do email informado
+      parameters:
+      - description: Email do usuário
+        in: path
+        name: email
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/usecase.GetUserByEmailOutput'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/shared.ValidationResultList'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/shared.ValidationResultList'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/shared.ValidationResultList'
+      summary: Busca usuário por email
+      tags:
+      - users
+swagger: "2.0"
